@@ -1,0 +1,30 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Virtual Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local Database, Backups & Private Uploads
+*.db
+*.sqlite
+*.sqlite3
+backups/
+uploads/
+*.log
+
+# macOS and additional private files
+.DS_Store
+*.bak
+*.tmp
+*.sqlite-journal
+*.db-journal
+.coverage

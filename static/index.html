@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-portal="login">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFix — Sign In</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/animations.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main class="login-wrapper">
+    <section class="login-card">
+      <div class="login-logo-row">
+        <svg class="logo-mark" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#16a34a" />
+          <path d="M11 18.5L15.5 23L25 13.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <h1 style="margin:0;font-size:1.4rem">CampusFix</h1>
+          <span class="muted">Smart Campus Issue Management</span>
+        </div>
+      </div>
+
+      <!-- Unified Sign In Form -->
+      <form id="unified-login-form" class="stack" style="margin-top:1.5rem">
+        <label>
+          Username
+          <input type="text" id="login-username" autocomplete="username" placeholder="Enter your username or email" required />
+        </label>
+
+        <label>
+          Password
+          <div class="password-field">
+            <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter your password" required />
+            <button type="button" class="btn btn-outline btn-sm toggle-pw-btn" id="toggle-pw-btn" aria-label="Show password">Show</button>
+          </div>
+        </label>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+          <span class="btn-label">Login</span>
+          <span class="spinner" hidden></span>
+        </button>
+
+        <div class="login-links-row">
+          <button type="button" class="link-btn" id="open-student-signup">Student Create Account</button>
+          <button type="button" class="link-btn" id="open-forgot-pw">Forgot Password?</button>
+        </div>
+      </form>
+
+      <!-- Student Registration Form -->
+      <form id="student-register-form" class="stack" style="margin-top:1.25rem" hidden>
+        <div class="row-actions" style="justify-content:space-between">
+          <strong>Student Create Account</strong>
+          <button type="button" class="link-btn" id="back-to-login">&larr; Back to Login</button>
+        </div>
+        <label>Full Name * <input type="text" id="sr-name" required /></label>
+        <label>Username * <input type="text" id="sr-username" minlength="3" placeholder="3+ characters" required /></label>
+        <label>Email * <input type="email" id="sr-email" required /></label>
+        <label>Department * <input type="text" id="sr-department" placeholder="e.g., CSE (AI&ML)" required /></label>
+        <label>Year *
+          <select id="sr-year" required>
+            <option value="">Select year</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="Postgraduate">Postgraduate</option>
+          </select>
+        </label>
+        <label>Password * <input type="password" id="sr-password" minlength="6" placeholder="6+ characters" required /></label>
+        <label>Confirm Password * <input type="password" id="sr-confirm" minlength="6" required /></label>
+        <button type="submit" id="sr-submit-btn" class="btn btn-primary btn-full">
+          <span class="btn-label">Create Student Account</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Forgot Password Info Modal -->
+  <div class="modal-backdrop" id="forgot-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Password Reset Assistance</h3>
+        <button class="modal-close" data-close="forgot-modal">&times;</button>
+      </div>
+      <div class="modal-body stack">
+        <p>For campus account security, password resets are handled by your CampusFix Administrator. Please contact IT Operations with your username or campus email to have your account reset.</p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" data-close="forgot-modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

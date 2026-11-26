@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-portal="technician">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFix — Technician Portal</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/animations.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="app-view">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-link"><span class="brand-dot"></span>CampusFix</a>
+        <span class="role-pill" id="user-role-pill">technician</span>
+      </div>
+      <nav class="sidebar-nav" id="nav-tabs">
+        <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-item" data-tab="unassigned">Unassigned Queue</button>
+        <button class="nav-item" data-tab="my-work">My Assigned</button>
+        <button class="nav-item" data-tab="in-progress">In Progress</button>
+        <button class="nav-item" data-tab="completed">Completed</button>
+        <button class="nav-item" data-tab="profile">My Profile</button>
+      </nav>
+      <div class="sidebar-footer">
+        <strong id="user-name-label"></strong>
+        <span class="muted" id="user-dept-label"></span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn">Menu</button>
+          <h1 class="page-title" id="topbar-title">Technician Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="notif-wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="notif-btn">
+              Notifications <span class="notif-badge" id="notif-badge" hidden>0</span>
+            </button>
+            <div class="notif-dropdown" id="notif-dropdown" hidden>
+              <div class="notif-head">
+                <span>Notifications</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="notif-read-all">Mark all read</button>
+              </div>
+              <div id="notif-list"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div class="metrics-cards" id="tech-cards"></div>
+
+        <section id="view-tech-work" class="panel tab-panel">
+          <div class="panel-header">
+            <h2 id="tech-heading">My Assigned Work</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-tickets-btn">Refresh</button>
+          </div>
+          <div class="filters-bar">
+            <input type="text" id="tf-q" placeholder="Search ID, title, location..." />
+            <select id="tf-priority">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <input type="text" id="tf-category" placeholder="Category" />
+            <select id="tpdf-period">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <input type="date" id="tpdf-from" title="From date" />
+            <input type="date" id="tpdf-to" title="To date" />
+            <select id="tpdf-status">
+              <option value="">Any Status</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="tech-pdf-btn">Download PDF Report</button>
+          </div>
+          <div id="tech-tickets-wrap" class="tickets-cards-grid"></div>
+        </section>
+
+        <section id="view-profile" class="panel tab-panel" hidden>
+          <div class="panel-header"><h2>My Profile &amp; Security</h2></div>
+          <div class="admin-charts-grid">
+            <form id="profile-form" class="stack">
+              <h3>Profile Details</h3>
+              <label>Full Name <input type="text" id="prof-name" required /></label>
+              <label>Department <input type="text" id="prof-dept" required /></label>
+              <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+            </form>
+            <form id="password-form" class="stack">
+              <h3>Change Password</h3>
+              <label>Current Password <input type="password" id="pw-current" required /></label>
+              <label>New Password (6+ chars) <input type="password" id="pw-new" minlength="6" required /></label>
+              <label>Confirm New Password <input type="password" id="pw-confirm" minlength="6" required /></label>
+              <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer-backdrop" id="detail-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="detail-title">Ticket Detail</h3>
+        <button class="modal-close" data-close="detail-drawer">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </aside>
+  </div>
+
+  <!-- Note Modal -->
+  <div class="modal-backdrop" id="note-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="note-modal-title">Add Note</h3>
+        <button class="modal-close" data-close="note-modal">&times;</button>
+      </div>
+      <form id="note-modal-form" class="modal-body stack">
+        <p id="note-modal-desc" class="muted"></p>
+        <label>
+          Note *
+          <textarea id="note-modal-input" rows="4" required placeholder="Enter note..."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="note-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="note-modal-submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

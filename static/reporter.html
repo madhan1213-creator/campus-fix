@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-portal="reporter">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFix — Reporter Portal</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/animations.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="app-view">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-link"><span class="brand-dot"></span>CampusFix</a>
+        <span class="role-pill" id="user-role-pill">reporter</span>
+      </div>
+      <nav class="sidebar-nav" id="nav-tabs">
+        <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-item" data-tab="new-complaint">Report New Issue</button>
+        <button class="nav-item" data-tab="my-complaints">My Complaints</button>
+        <button class="nav-item" data-tab="profile">My Profile</button>
+      </nav>
+      <div class="sidebar-footer">
+        <strong id="user-name-label"></strong>
+        <span class="muted" id="user-dept-label"></span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn">Menu</button>
+          <h1 class="page-title" id="topbar-title">Reporter Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="notif-wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="notif-btn">
+              Notifications <span class="notif-badge" id="notif-badge" hidden>0</span>
+            </button>
+            <div class="notif-dropdown" id="notif-dropdown" hidden>
+              <div class="notif-head">
+                <span>Notifications</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="notif-read-all">Mark all read</button>
+              </div>
+              <div id="notif-list"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div class="metrics-cards" id="reporter-cards"></div>
+
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="panel tab-panel">
+          <div class="panel-header">
+            <div>
+              <h2>My Recent Complaints</h2>
+              <p>Track your active and resolved campus issues.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="go-new-complaint-btn">+ New Complaint</button>
+          </div>
+          <div id="reporter-recent-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- New Complaint -->
+        <section id="view-new-complaint" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <div>
+              <h2>Submit a Complaint</h2>
+              <p>Provide accurate location and priority details for faster resolution.</p>
+            </div>
+          </div>
+          <form id="new-ticket-form" class="form-grid">
+            <label class="span-2">
+              Title *
+              <input type="text" id="t-title" placeholder="e.g., Projector not turning on" required />
+            </label>
+            <label>
+              Category *
+              <select id="t-category" required>
+                <option value="">Select category</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Computer / IT">Computer / IT</option>
+                <option value="Laboratory Equipment">Laboratory Equipment</option>
+                <option value="Network / Internet">Network / Internet</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Classroom Facilities">Classroom Facilities</option>
+                <option value="Cleaning / Maintenance">Cleaning / Maintenance</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label>
+              Priority *
+              <select id="t-priority" required>
+                <option value="">Select priority</option>
+                <option value="High">High — Urgent (4h target)</option>
+                <option value="Medium">Medium — Standard (24h target)</option>
+                <option value="Low">Low — Minor (72h target)</option>
+              </select>
+            </label>
+            <label>
+              Department *
+              <input type="text" id="t-department" placeholder="e.g., CSE (AI&ML)" required />
+            </label>
+            <label>
+              Building
+              <input type="text" id="t-building" placeholder="e.g., Academic Block A" />
+            </label>
+            <label>
+              Floor
+              <input type="text" id="t-floor" placeholder="e.g., 2nd Floor" />
+            </label>
+            <label>
+              Room
+              <input type="text" id="t-room" placeholder="e.g., AI Lab - PC-12" />
+            </label>
+            <label>
+              Exact Location *
+              <input type="text" id="t-location" placeholder="e.g., CSE AI Lab - PC-12" required />
+            </label>
+
+            <div id="duplicate-warning-box" class="dup-warning span-2" hidden>
+              <div class="dup-warning-head">
+                <strong>Possible Duplicate Open Ticket(s)</strong>
+                <span id="dup-warning-msg"></span>
+              </div>
+              <ul id="dup-matches-list"></ul>
+              <div class="row-actions">
+                <button type="button" id="view-existing-btn" class="btn btn-outline btn-sm">View existing</button>
+                <button type="button" id="submit-anyway-btn" class="btn btn-warning btn-sm">Submit anyway</button>
+              </div>
+            </div>
+
+            <label class="span-2">
+              Detailed Description *
+              <textarea id="t-description" rows="4" placeholder="Describe the issue clearly..." required></textarea>
+            </label>
+
+            <div class="span-2 stack">
+              <label>
+                Issue Photograph (jpg, jpeg, png, webp, max 3MB)
+                <input type="file" id="t-photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+              </label>
+              <div id="photo-validation-error" class="field-error" hidden></div>
+              <div id="upload-progress-wrap" class="progress-wrap" hidden>
+                <div id="upload-progress-bar" class="progress-bar"></div>
+              </div>
+            </div>
+
+            <div class="span-2 form-actions">
+              <button type="submit" id="submit-ticket-btn" class="btn btn-primary">
+                <span class="btn-label">Submit Complaint</span>
+                <span class="spinner" hidden></span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- My Complaints -->
+        <section id="view-my-complaints" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h2>My Complaints</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-tickets-btn">Refresh</button>
+          </div>
+          <div class="filters-bar">
+            <input type="text" id="rf-q" placeholder="Search ID, title, location..." />
+            <select id="rf-status">
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="rf-priority">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <input type="text" id="rf-category" placeholder="Category" />
+          </div>
+          <div id="tickets-table-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Profile & Password -->
+        <section id="view-profile" class="panel tab-panel" hidden>
+          <div class="panel-header"><h2>My Profile &amp; Security</h2></div>
+          <div class="admin-charts-grid">
+            <form id="profile-form" class="stack">
+              <h3>Profile Details</h3>
+              <label>Full Name <input type="text" id="prof-name" required /></label>
+              <label>Department <input type="text" id="prof-dept" required /></label>
+              <label>Year <input type="text" id="prof-year" /></label>
+              <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+            </form>
+            <form id="password-form" class="stack">
+              <h3>Change Password</h3>
+              <label>Current Password <input type="password" id="pw-current" required /></label>
+              <label>New Password (6+ chars) <input type="password" id="pw-new" minlength="6" required /></label>
+              <label>Confirm New Password <input type="password" id="pw-confirm" minlength="6" required /></label>
+              <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer-backdrop" id="detail-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="detail-title">Ticket Detail</h3>
+        <button class="modal-close" data-close="detail-drawer">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </aside>
+  </div>
+
+  <!-- Edit Complaint Modal -->
+  <div class="modal-backdrop" id="edit-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Open Complaint</h3>
+        <button class="modal-close" data-close="edit-modal">&times;</button>
+      </div>
+      <form id="edit-ticket-form" class="modal-body stack">
+        <input type="hidden" id="edit-ticket-id" />
+        <label>Title * <input type="text" id="edit-title" required /></label>
+        <label>Priority *
+          <select id="edit-priority" required>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </label>
+        <label>Location * <input type="text" id="edit-location" required /></label>
+        <label>Description * <textarea id="edit-description" rows="3" required></textarea></label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="edit-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div class="modal-backdrop" id="confirm-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirm-title">Confirm Action</h3>
+        <button class="modal-close" data-close="confirm-modal">&times;</button>
+      </div>
+      <div class="modal-body stack">
+        <p id="confirm-message"></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="confirm-modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

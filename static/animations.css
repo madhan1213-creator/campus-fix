@@ -1,0 +1,73 @@
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeScaleIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes growBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes drawerSlideIn {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmerPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+
+.tab-panel:not([hidden]) {
+  animation: fadeSlideUp 220ms ease-out both;
+}
+
+.login-card {
+  animation: fadeScaleIn 250ms ease-out both;
+}
+
+.bar-fill {
+  animation: growBar 450ms ease-out both;
+}
+
+.modal-backdrop:not([hidden]) .modal-card {
+  animation: fadeScaleIn 180ms ease-out both;
+}
+
+.drawer-backdrop:not([hidden]) .drawer-panel {
+  animation: drawerSlideIn 220ms ease-out both;
+}
+
+.toast {
+  animation: toastSlideIn 200ms ease-out both;
+}
+
+.skeleton-row {
+  animation: shimmerPulse 1.2s ease-in-out infinite;
+}
+
+.spinner {
+  animation: spin 650ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

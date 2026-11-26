@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-portal="admin">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFix — Admin Portal</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/animations.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="app-view">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-link"><span class="brand-dot"></span>CampusFix</a>
+        <span class="role-pill" id="user-role-pill">admin</span>
+      </div>
+      <nav class="sidebar-nav" id="nav-tabs">
+        <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-item" data-tab="all-tickets">All Tickets</button>
+        <button class="nav-item" data-tab="technicians">Technicians</button>
+        <button class="nav-item" data-tab="requests">Requests</button>
+        <button class="nav-item" data-tab="users">Users</button>
+        <button class="nav-item" data-tab="catalog">Catalog &amp; SLA</button>
+        <button class="nav-item" data-tab="reports">Reports &amp; Export</button>
+        <button class="nav-item" data-tab="audit">Audit Trail</button>
+        <button class="nav-item" data-tab="profile">My Profile</button>
+      </nav>
+      <div class="sidebar-footer">
+        <strong id="user-name-label"></strong>
+        <span class="muted" id="user-dept-label"></span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn">Menu</button>
+          <h1 class="page-title" id="topbar-title">Admin Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="notif-wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="notif-btn">
+              Notifications <span class="notif-badge" id="notif-badge" hidden>0</span>
+            </button>
+            <div class="notif-dropdown" id="notif-dropdown" hidden>
+              <div class="notif-head">
+                <span>Notifications</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="notif-read-all">Mark all read</button>
+              </div>
+              <div id="notif-list"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="stack tab-panel">
+          <div class="panel-header" style="margin-bottom:0">
+            <h2>Operations Overview</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-metrics-btn">Refresh</button>
+          </div>
+          <div class="metrics-cards" id="metrics-cards"></div>
+          <div class="admin-charts-grid" id="admin-charts-grid"></div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Pending &amp; Overdue Problems (High Priority First)</h3>
+            </div>
+            <div id="pending-problems-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- All Tickets -->
+        <section id="view-all-tickets" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h2>All Tickets</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-tickets-btn">Refresh</button>
+          </div>
+          <div class="filters-bar" id="filters-bar">
+            <input type="text" id="f-q" placeholder="Search ID, title, location..." />
+            <select id="f-status">
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="f-priority">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <input type="text" id="f-category" placeholder="Category" />
+            <input type="text" id="f-department" placeholder="Department" />
+            <select id="f-sort">
+              <option value="newest">Newest First</option>
+              <option value="priority">Priority High-Low</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+            <input type="date" id="f-date-from" />
+            <input type="date" id="f-date-to" />
+            <label style="flex-direction:row;align-items:center;gap:0.35rem;font-size:0.85rem">
+              <input type="checkbox" id="f-overdue" /> Overdue only
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" id="clear-filters-btn">Clear</button>
+          </div>
+          <div id="tickets-table-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Technicians -->
+        <section id="view-technicians" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h2>Technician Workload &amp; Performance</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-tech-perf-btn">Refresh</button>
+          </div>
+          <div id="tech-perf-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Requests -->
+        <section id="view-requests" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h2>Pending Technician Requests</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-requests-btn">Refresh</button>
+          </div>
+          <div id="requests-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Users -->
+        <section id="view-users" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h2>User &amp; Technician Management</h2>
+          </div>
+          <form id="create-user-form" class="filters-bar" style="margin-bottom:1.1rem">
+            <input type="text" id="cu-name" placeholder="Full name" required />
+            <input type="email" id="cu-email" placeholder="Email" required />
+            <input type="text" id="cu-username" placeholder="Username (3+)" minlength="3" required />
+            <input type="password" id="cu-password" placeholder="Password (6+)" minlength="6" required />
+            <select id="cu-role">
+              <option value="technician">technician</option>
+              <option value="reporter">reporter</option>
+              <option value="admin">admin</option>
+            </select>
+            <input type="text" id="cu-dept" placeholder="Department" value="IT Support" />
+            <button type="submit" class="btn btn-primary btn-sm">+ Create User</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Catalog & SLA -->
+        <section id="view-catalog" class="stack tab-panel" hidden>
+          <div class="admin-charts-grid">
+            <div class="panel">
+              <div class="panel-header"><h3>SLA Targets (Hours)</h3></div>
+              <div id="sla-list" class="stack"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Complaint Categories</h3></div>
+              <form id="add-cat-form" class="filters-bar">
+                <input type="text" id="cat-name" placeholder="Category name" required />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div id="cat-list" class="muted"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Departments</h3></div>
+              <form id="add-dept-form" class="filters-bar">
+                <input type="text" id="dept-name" placeholder="Department name" required />
+                <input type="text" id="dept-code" placeholder="Code" />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div id="dept-list" class="muted"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Campus Locations</h3></div>
+              <form id="add-loc-form" class="filters-bar">
+                <input type="text" id="loc-dept" placeholder="Department" required />
+                <input type="text" id="loc-bldg" placeholder="Building" required />
+                <input type="text" id="loc-room" placeholder="Room" required />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div id="loc-list" class="muted"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports & Export -->
+        <section id="view-reports" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <div>
+              <h2>Reports &amp; Exports</h2>
+              <p>Live analytics and A4 PDF / CSV exports computed from persistent database records.</p>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="export-csv-btn">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="admin-pdf-btn">Download PDF Report</button>
+            </div>
+          </div>
+          <div class="filters-bar">
+            <select id="apdf-type">
+              <option value="complete">Complete Campus Report</option>
+              <option value="technician_performance">Technician Performance Report</option>
+              <option value="department">Department Report</option>
+              <option value="resolved">Resolved Complaints Report</option>
+              <option value="pending">Pending Complaints Report</option>
+            </select>
+            <select id="apdf-period">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <input type="date" id="apdf-from" />
+            <input type="date" id="apdf-to" />
+            <input type="text" id="apdf-dept" placeholder="Department" />
+            <input type="text" id="apdf-cat" placeholder="Category" />
+            <select id="apdf-prio">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="apdf-status">
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div id="reports-wrap" class="stack"></div>
+        </section>
+
+        <!-- Audit Trail -->
+        <section id="view-audit" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h2>Administrative Audit Trail</h2>
+            <button class="btn btn-outline btn-sm" id="refresh-audit-btn">Refresh</button>
+          </div>
+          <div id="audit-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Profile & Password -->
+        <section id="view-profile" class="panel tab-panel" hidden>
+          <div class="panel-header"><h2>Admin Profile &amp; Security</h2></div>
+          <div class="admin-charts-grid">
+            <form id="profile-form" class="stack">
+              <h3>Profile Details</h3>
+              <label>Full Name <input type="text" id="prof-name" required /></label>
+              <label>Department <input type="text" id="prof-dept" required /></label>
+              <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+            </form>
+            <form id="password-form" class="stack">
+              <h3>Change Password</h3>
+              <label>Current Password <input type="password" id="pw-current" required /></label>
+              <label>New Password (6+ chars) <input type="password" id="pw-new" minlength="6" required /></label>
+              <label>Confirm New Password <input type="password" id="pw-confirm" minlength="6" required /></label>
+              <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer-backdrop" id="detail-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="detail-title">Ticket Detail</h3>
+        <button class="modal-close" data-close="detail-drawer">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </aside>
+  </div>
+
+  <!-- Note Modal -->
+  <div class="modal-backdrop" id="note-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="note-modal-title">Add Note</h3>
+        <button class="modal-close" data-close="note-modal">&times;</button>
+      </div>
+      <form id="note-modal-form" class="modal-body stack">
+        <p id="note-modal-desc" class="muted"></p>
+        <label>
+          Reason *
+          <textarea id="note-modal-input" rows="4" required placeholder="Enter required reason..."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="note-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="note-modal-submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirm-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirm-title">Confirm Action</h3>
+        <button class="modal-close" data-close="confirm-modal">&times;</button>
+      </div>
+      <div class="modal-body stack">
+        <p id="confirm-message"></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="confirm-modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
